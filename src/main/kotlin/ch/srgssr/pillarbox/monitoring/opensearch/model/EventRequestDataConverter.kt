@@ -7,12 +7,12 @@ import tools.jackson.databind.util.StdConverter
 /**
  * Custom converter for [EventRequest].
  *
- * This converter enriches the incoming event request data node and applies transformations using
+ * This converter enriches the incoming event request and applies transformations using
  * registered processors before deserializing it into the appropriate format.
  *
- * If no transformation is needed, the converter returns the data node unmodified.
+ * If no transformation is needed, the converter returns the event unmodified.
  *
- * @see [DataProcessor]
+ * @see [EventProcessor]
  */
 internal class EventRequestDataConverter : StdConverter<EventRequest, EventRequest>() {
   private companion object {
@@ -31,20 +31,19 @@ internal class EventRequestDataConverter : StdConverter<EventRequest, EventReque
       CapabilitiesProcessor(),
     )
 
-  @Suppress("UNCHECKED_CAST", "TooGenericExceptionCaught")
+  @Suppress("TooGenericExceptionCaught")
   override fun convert(value: EventRequest): EventRequest {
-    val data =
-      (value.data as? MutableMap<String, Any?>) ?: run {
-        logger.warn {
-          "Event '${value.eventName}' (session=${value.sessionId}) has unexpected data type — skipping processors"
-        }
-        return value
+    if (value.dataMap == null) {
+      logger.warn {
+        "Event '${value.eventName}' (session=${value.sessionId}) has unexpected data type — skipping processors"
       }
+      return value
+    }
 
     processors.forEach { processor ->
-      if (processor.shouldProcess(value.eventName, data)) {
+      if (processor.shouldProcess(value)) {
         try {
-          value.data = processor.process(data)
+          processor.process(value)
         } catch (e: Exception) {
           logger.warn(e) {
             "Processor ${processor::class.simpleName} failed on event '${value.eventName}' (session=${value.sessionId})"

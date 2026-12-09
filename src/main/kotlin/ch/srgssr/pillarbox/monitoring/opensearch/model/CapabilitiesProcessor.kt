@@ -1,40 +1,33 @@
 package ch.srgssr.pillarbox.monitoring.opensearch.model
 
 /**
- * A [DataProcessor] that normalizes DRM capability information reported by clients.
+ * An [EventProcessor] that normalizes DRM capability information reported by clients.
  *
  * Clients may report security level of a key system using the raw values returned by the platform's
  * EME implementation.
  *
  * This processor rewrites those values into the vendor-specific level names.
  */
-internal class CapabilitiesProcessor : DataProcessor {
+internal class CapabilitiesProcessor : EventProcessor {
   /**
    * Process only on START events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "START"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "START"
 
   /**
-   * Processes the given data node
+   * Processes the data node of the given event
    *
    * - Normalizes the Widevine and PlayReady security levels found under the `capabilities` node.
-   * - If the `capabilities` node is missing or is not a map, the data is returned unchanged.
+   * - If the `capabilities` node is missing or is not a map, the data is left unchanged.
    *
-   * @param data The event data to process (should contain a `capabilities` node).
-   *
-   * @return The enriched data map.
+   * @param event The event to process (its data should contain a `capabilities` node).
    */
   @Suppress("UNCHECKED_CAST")
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
-    val capabilities = data["capabilities"] as? MutableMap<String, Any?> ?: return data
+  override fun process(event: EventRequest) {
+    val capabilities = event.dataMap?.get("capabilities") as? MutableMap<String, Any?> ?: return
 
     capabilities.mapLevel("widevine", { it.toWidevineLevel() })
     capabilities.mapLevel("play_ready", { it.toPlayReadyLevel() })
-
-    return data
   }
 
   /**

@@ -10,7 +10,7 @@ import java.math.BigInteger
  * This deserializer processes JSON data and ensures that any [BigInteger] values are clamped
  * to within the range of [Long.MIN_VALUE] and [Long.MAX_VALUE]. Other value types are passed through unchanged.
  */
-internal class ClampingNumberDataProcessor : DataProcessor {
+internal class ClampingNumberDataProcessor : EventProcessor {
   private companion object {
     val MAX_LONG_AS_BIGINT: BigInteger = BigInteger.valueOf(Long.MAX_VALUE)
     val MIN_LONG_AS_BIGINT: BigInteger = BigInteger.valueOf(Long.MIN_VALUE)
@@ -40,6 +40,7 @@ internal class ClampingNumberDataProcessor : DataProcessor {
       }
     }
 
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> =
-    data.mapValuesInPlace { clampNode(it) }
+  override fun process(event: EventRequest) {
+    event.dataMap?.mapValuesInPlace { clampNode(it) }
+  }
 }

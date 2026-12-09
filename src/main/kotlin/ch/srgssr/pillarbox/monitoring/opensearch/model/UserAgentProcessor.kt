@@ -10,7 +10,7 @@ import nl.basjes.parse.useragent.UserAgentAnalyzer
  * and enriches the data node with structured information about the browser, device, and operating system.
  * It also determines whether the user agent belongs to a robot.
  */
-internal class UserAgentProcessor : DataProcessor {
+internal class UserAgentProcessor : EventProcessor {
   companion object {
     /**
      * Number of sample user agents to run through the analyzer during [warmUp].
@@ -58,26 +58,22 @@ internal class UserAgentProcessor : DataProcessor {
   /**
    * Process only on START events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "START"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "START"
 
   /**
-   * Processes the given data node to extract and enrich user agent details.
+   * Processes the data node of the given event to extract and enrich user agent details.
    *
    * - If the `user_agent` field is found under the `browser` node, it is parsed using [UserAgentAnalyzer].
    * - Extracted data is used to populate the `browser`, `device`, and `os` fields with structured information.
    * - The `robot` field is set to `true` if the user agent is identified as a robot.
    *
-   * @param data The data node to process.
-   *
-   * @return The enriched data node with additional user agent classification.
+   * @param event The event to process.
    */
   @Suppress("UNCHECKED_CAST")
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
+  override fun process(event: EventRequest) {
+    val data = event.dataMap ?: return
     val browserNode = data["browser"] as? MutableMap<String, Any?>
-    val userAgent = (browserNode?.get("user_agent") as? String)?.let(userAgentAnalyzer::parse) ?: return data
+    val userAgent = (browserNode?.get("user_agent") as? String)?.let(userAgentAnalyzer::parse) ?: return
 
     browserNode["name"] = userAgent.getValueOrNull(UserAgent.AGENT_NAME)
     browserNode["version"] = userAgent.getValueOrNull(UserAgent.AGENT_VERSION)
@@ -95,8 +91,6 @@ internal class UserAgentProcessor : DataProcessor {
       }
 
     data["robot"] = isHackerOrRobot(userAgent)
-
-    return data
   }
 }
 

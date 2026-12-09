@@ -4,31 +4,27 @@ package ch.srgssr.pillarbox.monitoring.opensearch.model
  * A processor that determines whether an error log corresponds to a known error category
  * and annotates the data node with an appropriate classification.
  */
-internal class ErrorProcessor : DataProcessor {
+internal class ErrorProcessor : EventProcessor {
   /**
    * Process only on ERROR events and only those that are not content restricted.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "ERROR" && (data["business_error"] != true)
+  override fun shouldProcess(event: EventRequest): Boolean =
+    event.eventName == "ERROR" && (event.dataMap?.get("business_error") != true)
 
   /**
-   * Processes the given data node to determine the type of error based on the logs:
+   * Processes the data node of the given event to determine the type of error based on the logs:
    *
    * If the log matches a predefined error category, an `error_type` field is added to the data.
    *
-   * @param data The data node to process.
-   *
-   * @return The enriched data node with additional error classification.
+   * @param event The event to process.
    */
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
+  override fun process(event: EventRequest) {
+    val data = event.dataMap ?: return
+
     data["error_type"] = WebPlayerErrorType.find(data)
       ?: IOSPlayerErrorType.find(data)
       ?: AndroidPlayerErrorType.find(data)
       ?: "UNKNOWN_ERROR"
-
-    return data
   }
 }
 

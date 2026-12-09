@@ -4,26 +4,22 @@ package ch.srgssr.pillarbox.monitoring.opensearch.model
  * A processor that determines whether an error message corresponds to a known content restriction type
  * and annotates the data node with an appropriate classification.
  */
-internal class ContentRestrictionProcessor : DataProcessor {
+internal class ContentRestrictionProcessor : EventProcessor {
   /**
    * Process only on ERROR events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "ERROR"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "ERROR"
 
   /**
-   * Processes the given data node to determine the block reason based on its message:
+   * Processes the data node of the given event to determine the block reason based on its message:
    *
    * If the message matches a predefined content restriction category, a `block_reason` field is added
    * and the error is flagged as a business error.
    *
-   * @param data The data node to process.
-   *
-   * @return The enriched data node with additional error classification.
+   * @param event The event to process.
    */
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
+  override fun process(event: EventRequest) {
+    val data = event.dataMap ?: return
     val type =
       (data["message"] as? String)?.let {
         ContentRestriction.findByMessage(it)
@@ -31,8 +27,6 @@ internal class ContentRestrictionProcessor : DataProcessor {
 
     data["block_reason"] = type?.name
     data["business_error"] = type != null
-
-    return data
   }
 }
 

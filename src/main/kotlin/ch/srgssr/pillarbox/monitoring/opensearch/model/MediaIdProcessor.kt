@@ -7,7 +7,7 @@ package ch.srgssr.pillarbox.monitoring.opensearch.model
  * - Resolves the media type.
  * - Flags whether the media is provided by SwissTXT.
  */
-internal class MediaIdProcessor : DataProcessor {
+internal class MediaIdProcessor : EventProcessor {
   private companion object {
     val swisstxtPattern = Regex("^urn:(?:.*:)?swisstxt:.*$")
   }
@@ -15,31 +15,24 @@ internal class MediaIdProcessor : DataProcessor {
   /**
    * Process only on START events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "START"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "START"
 
   /**
-   * Processes the given data node:
+   * Processes the data node of the given event:
    * - Adds the resolved business unit from the media id.
    * - Add the resolved media type from the media id.
    * - Flags the media as `swisstxt` if the media id is identified as a swisstxt provided stream.
    *
-   * @param data The event data to process (should contain a `media` node).
-   *
-   * @return The enriched data map.
+   * @param event The event to process (its data should contain a `media` node).
    */
   @Suppress("UNCHECKED_CAST")
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
-    val mediaNode = data["media"] as? MutableMap<String, Any?>
-    val id = mediaNode?.get("id") as? String ?: return data
+  override fun process(event: EventRequest) {
+    val mediaNode = event.dataMap?.get("media") as? MutableMap<String, Any?>
+    val id = mediaNode?.get("id") as? String ?: return
 
     mediaNode["bu"] = BusinessUnit.find(id)
     mediaNode["type"] = MediaType.find(id)
     mediaNode["swisstxt"] = swisstxtPattern.matches(id)
-
-    return data
   }
 }
 

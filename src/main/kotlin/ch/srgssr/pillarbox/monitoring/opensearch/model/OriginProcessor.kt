@@ -13,7 +13,7 @@ import java.net.URISyntaxException
  * - Determines whether the event originated from an embedded player.
  * - Provides a shortened representation of the media origin (host + first path segment).
  */
-internal class OriginProcessor : DataProcessor {
+internal class OriginProcessor : EventProcessor {
   private companion object {
     /**
      * The pattern to detect embedded origins
@@ -29,29 +29,24 @@ internal class OriginProcessor : DataProcessor {
   /**
    * Process only on START events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ): Boolean = eventName == "START"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "START"
 
   /**
-   * Processes the given data node:
+   * Processes the data node of the given event:
    * - Adds a shortened origin string under the key `short_origin`
    *   if the `origin` field contains a valid absolute HTTP/HTTPS URL.
    * - Flags the event with `embed = true` if the origin matches [pattern].
    *
-   * @param data The event data to process (must contain a `media` node).
-   * @return The enriched data map.
+   * @param event The event to process (its data must contain a `media` node).
    */
   @Suppress("UNCHECKED_CAST")
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
+  override fun process(event: EventRequest) {
+    val data = event.dataMap ?: return
     val mediaNode = data["media"] as? MutableMap<String, Any?>
-    val origin = (mediaNode?.get("origin") as? String) ?: return data
+    val origin = (mediaNode?.get("origin") as? String) ?: return
 
     shortenOrigin(origin)?.let { mediaNode["short_origin"] = it }
     data["embed"] = isEmbeddedOrigin(origin)
-
-    return data
   }
 
   private fun isEmbeddedOrigin(origin: String): Boolean = pattern.matches(origin)

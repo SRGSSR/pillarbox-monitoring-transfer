@@ -104,7 +104,7 @@ system:
 - [EventDispatcherClient.kt][sse-client]: Listens to the SSE endpoint, handling incoming events and
   managing retries in case of connection failures.
 - [EventRequestDataConverter.kt][data-converter]: Enriches and transforms incoming events using
-  registered data processors (e.g. user-agent resolution, error classification, etc.).
+  registered event processors (e.g. user-agent resolution, error classification, etc.).
 
 ### Continuous Integration
 

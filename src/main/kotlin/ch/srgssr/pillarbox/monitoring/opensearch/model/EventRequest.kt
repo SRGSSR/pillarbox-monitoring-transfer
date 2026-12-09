@@ -31,3 +31,12 @@ data class EventRequest(
   var data: Any,
   var session: Any?,
 )
+
+/**
+ * The data node of this event as a mutable map, or `null` if the data is not a mutable map.
+ *
+ * Processors should use this accessor to read and enrich the event data in place.
+ */
+@Suppress("UNCHECKED_CAST")
+internal val EventRequest.dataMap: MutableMap<String, Any?>?
+  get() = data as? MutableMap<String, Any?>

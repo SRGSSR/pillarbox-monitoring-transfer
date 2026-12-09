@@ -10,7 +10,7 @@ import kotlin.collections.get
  * This processor loads a mapping from a resource file `classpath:mappings/device-name.csv`
  * and applies it to incoming event data.
  */
-class DeviceNameProcessor : DataProcessor {
+class DeviceNameProcessor : EventProcessor {
   private companion object {
     /**
      * Map of device models to human-readable device names.
@@ -28,25 +28,19 @@ class DeviceNameProcessor : DataProcessor {
   /**
    * Process only on START events.
    */
-  override fun shouldProcess(
-    eventName: String,
-    data: Map<String, Any?>,
-  ) = eventName == "START"
+  override fun shouldProcess(event: EventRequest): Boolean = event.eventName == "START"
 
   /**
    * Processes the event data by mapping the device model field to a human-readable name if available.
    * Stores the new human-readable string into the `name` field.
    *
-   * @param data the mutable event data map to process
-   * @return the processed event data map (same instance as input)
+   * @param event the event whose data map is processed in place
    */
   @Suppress("UNCHECKED_CAST")
-  override fun process(data: MutableMap<String, Any?>): MutableMap<String, Any?> {
-    (data["device"] as? MutableMap<String, Any?>)?.also { device ->
+  override fun process(event: EventRequest) {
+    (event.dataMap?.get("device") as? MutableMap<String, Any?>)?.also { device ->
       val originalName = device["model"] as? String
       device["model"] = mappings[originalName] ?: originalName
     }
-
-    return data
   }
 }
