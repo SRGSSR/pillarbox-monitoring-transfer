@@ -44,15 +44,15 @@ class Ip2AsnParserTest :
     }
 
     listOf(
-      "5.9.0.0\t5.9.255.255\t24940\tDE" to "a column is missing",
-      "5.9.0.0\t5.9.255.255\tAS24940\tDE\tHETZNER" to "the ASN number is not numeric",
-      "5.9.0\t5.9.255.255.1\t24940\tDE\tHETZNER" to "an ip is malformed",
-      "5.9.0.0\t2a01:4f8::\t24940\tDE\tHETZNER" to "the ips are not of the same family",
+      "5.9.0.0	5.9.255.255	24940	DE" to "a column is missing",
+      "5.9.0.0	5.9.255.255	AS24940	DE	HETZNER" to "the ASN number is not numeric",
+      "5.9.0	5.9.255.255.1	24940	DE	HETZNER" to "an ip is malformed",
+      "5.9.0.0	2a01:4f8::	24940	DE	HETZNER" to "the ips are not of the same family",
       "<html><body>Service unavailable</body></html>" to "it is not a database",
     ).forEach { (line, reason) ->
       should("fail to parse '$line' because $reason") {
         shouldThrow<IllegalArgumentException> {
-          Ip2AsnParser.parse(sequenceOf("1.0.0.0\t1.0.0.255\t13335\tUS\tCLOUDFLARENET", line)).toList()
+          Ip2AsnParser.parse(sequenceOf("1.0.0.0	1.0.0.255	13335	US	CLOUDFLARENET", line)).toList()
         }.message shouldContain "Malformed ASN range at line 2"
       }
     }
