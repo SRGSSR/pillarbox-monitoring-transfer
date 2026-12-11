@@ -1,5 +1,6 @@
 package ch.srgssr.pillarbox.monitoring
 
+import ch.srgssr.pillarbox.monitoring.asn.asnModule
 import ch.srgssr.pillarbox.monitoring.config.configModule
 import ch.srgssr.pillarbox.monitoring.dispatcher.eventDispatcherModule
 import ch.srgssr.pillarbox.monitoring.health.healthCheckModule
@@ -19,6 +20,8 @@ import org.koin.dsl.module
  * @see jsonModule
  * @see openSearchModule
  * @see eventDispatcherModule
+ * @see healthCheckModule
+ * @see asnModule
  */
 fun dataTransferModule(vararg profiles: String) =
   module {
@@ -28,7 +31,8 @@ fun dataTransferModule(vararg profiles: String) =
       openSearchModule(),
       eventDispatcherModule(),
       healthCheckModule(),
+      asnModule(),
     )
 
-    single { DataTransferApplicationRunner(get(), get(), get()) }
+    single { DataTransferApplicationRunner(get(), get(), get(), get()) }
   }
