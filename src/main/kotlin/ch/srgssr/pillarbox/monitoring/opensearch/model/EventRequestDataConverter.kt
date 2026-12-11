@@ -23,6 +23,7 @@ internal class EventRequestDataConverter : StdConverter<EventRequest, EventReque
     listOf(
       DeviceNameProcessor(),
       UserAgentProcessor(),
+      AsnProcessor(),
       OriginProcessor(),
       MediaIdProcessor(),
       ContentRestrictionProcessor(),

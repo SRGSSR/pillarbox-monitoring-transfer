@@ -61,7 +61,7 @@ class EventDispatcherClientTest :
       saved shouldHaveSize 1
       saved.first().sessionId shouldBe event.sessionId
       saved.first().eventName shouldBe "START"
-      saved.first().session shouldBe sessionData
+      saved.first().session shouldBe sessionData + ("datacenter" to false)
       saved.first().data shouldBe emptyMap<String, Any>()
     }
 
@@ -98,7 +98,7 @@ class EventDispatcherClientTest :
       val saved = slot.captured
       saved shouldHaveSize 2
       saved.forEach { it.sessionId shouldBe commonSessionId }
-      saved.forEach { it.session shouldBe sessionData }
+      saved.forEach { it.session shouldBe sessionData + ("datacenter" to false) }
     }
 
     should("skip malformed payloads and save the valid ones") {
