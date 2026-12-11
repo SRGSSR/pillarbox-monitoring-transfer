@@ -38,17 +38,17 @@ internal enum class WebPlayerErrorType(
   /**
    * The user experienced a connection problem to the remote API or the media resource.
    */
-  CONNECTION_ERROR("\"httpStatusCode\"\\s*:\\s*418", 10),
+  CONNECTION_ERROR(""""httpStatusCode"\s*:\s*418""", 10),
 
   /**
    * The requested resource was not found on the Integration Layer (HTTP 404).
    */
-  IL_NOT_FOUND_ERROR("\"httpStatusCode\"\\s*:\\s*404[^}]*?il\\.srgssr\\.ch", 5),
+  IL_NOT_FOUND_ERROR(""""httpStatusCode"\s*:\s*404[^}]*?il[.]srgssr[.]ch""", 5),
 
   /**
    * Failure when calling the Integration Layer API.
    */
-  IL_ERROR("il\\.srgssr\\.ch"),
+  IL_ERROR("il[.]srgssr[.]ch"),
 
   /**
    * The device or browser does not support the required DRM mechanism.
@@ -129,8 +129,8 @@ internal enum class IOSPlayerErrorType(
   IL_NOT_FOUND_ERROR(
     namePatterns =
       listOf(
-        "PillarboxCoreBusiness\\.DataError\\(1\\)",
-        "PillarboxStandardConnector\\.HttpError\\(\\d+\\)",
+        "PillarboxCoreBusiness[.]DataError[(]1[)]",
+        "PillarboxStandardConnector[.]HttpError[(][0-9]+[)]",
       ),
     messagePatterns = listOf("Introuvable", "Nicht gefunden", "Non trovato", "Not found"),
     priority = 20,
@@ -142,22 +142,22 @@ internal enum class IOSPlayerErrorType(
   IL_ERROR(
     namePatterns =
       listOf(
-        "PillarboxCoreBusiness\\.DataError\\(1\\)",
-        "PillarboxStandardConnector\\.HttpError\\(\\d+\\)",
+        "PillarboxCoreBusiness[.]DataError[(]1[)]",
+        "PillarboxStandardConnector[.]HttpError[(][0-9]+[)]",
       ),
     priority = 10,
   ),
 
-  DRM_ERROR(listOf("AVFoundationErrorDomain\\(-11870\\)"), priority = 10),
+  DRM_ERROR(listOf("AVFoundationErrorDomain[(]-11870[)]"), priority = 10),
 
   PLAYBACK_MEDIA_SOURCE_ERROR(
-    listOf("AVFoundationErrorDomain\\(.*?\\)", "CoreMediaErrorDomain\\(.*?\\)", "NSCocoaErrorDomain\\(.*?\\)"),
+    listOf("AVFoundationErrorDomain[(].*?[)]", "CoreMediaErrorDomain[(].*?[)]", "NSCocoaErrorDomain[(].*?[)]"),
   ),
 
-  PLAYBACK_NETWORK_ERROR(listOf("NSURLErrorDomain\\(.*?\\)", "kCFErrorDomainCFNetwork\\(.*?\\)")),
+  PLAYBACK_NETWORK_ERROR(listOf("NSURLErrorDomain[(].*?[)]", "kCFErrorDomainCFNetwork[(].*?[)]")),
 
   CONNECTION_ERROR(
-    listOf("NSURLErrorDomain\\(-100(5|9)\\)", "kCFErrorDomainCFNetwork\\(-100(5|9)\\)"),
+    listOf("NSURLErrorDomain[(]-100(5|9)[)]", "kCFErrorDomainCFNetwork[(]-100(5|9)[)]"),
     priority = 10,
   ),
   ;
@@ -217,7 +217,7 @@ internal enum class AndroidPlayerErrorType(
    * The requested resource was not found on the Integration Layer (HTTP 404).
    */
   IL_NOT_FOUND_ERROR(
-    listOf("(?s)\\(404\\).*SRGAssetLoader\\.loadAsset"),
+    listOf("(?s)[(]404[)].*SRGAssetLoader[.]loadAsset"),
     listOf("HttpResultException"),
   ),
 
@@ -225,7 +225,7 @@ internal enum class AndroidPlayerErrorType(
    * Failure when calling the Integration Layer API.
    */
   IL_ERROR(
-    listOf("SRGAssetLoader\\.loadAsset"),
+    listOf("SRGAssetLoader[.]loadAsset"),
     listOf("HttpResultException", "IOException"),
   ),
 
@@ -233,7 +233,7 @@ internal enum class AndroidPlayerErrorType(
    * The media format is not supported on the current device or browser.
    */
   PLAYBACK_UNSUPPORTED_MEDIA(
-    listOf("SRGAssetLoader\\.loadAsset"),
+    listOf("SRGAssetLoader[.]loadAsset"),
     listOf("ResourceNotFoundException"),
   ),
 
@@ -242,8 +242,8 @@ internal enum class AndroidPlayerErrorType(
    */
   PLAYBACK_NETWORK_ERROR(
     listOf(
-      "^androidx\\.media3\\.datasource\\.HttpDataSource",
-      "^androidx\\.media3\\.exoplayer\\..*timeout",
+      "^androidx[.]media3[.]datasource[.]HttpDataSource",
+      "^androidx[.]media3[.]exoplayer[.].*timeout",
     ),
   ),
 
@@ -252,8 +252,8 @@ internal enum class AndroidPlayerErrorType(
    */
   PLAYBACK_MEDIA_SOURCE_ERROR(
     listOf(
-      "^androidx\\.media3\\.common\\.ParserException",
-      "^androidx\\.media3\\.exoplayer\\.(?!.*timeout)",
+      "^androidx[.]media3[.]common[.]ParserException",
+      "^androidx[.]media3[.]exoplayer[.](?!.*timeout)",
     ),
   ),
   ;

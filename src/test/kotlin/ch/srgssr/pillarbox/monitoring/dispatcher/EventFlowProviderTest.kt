@@ -21,6 +21,8 @@ class EventFlowProviderTest :
   private val config by inject<EventDispatcherClientConfig>()
   private val provider by inject<EventFlowProvider>()
 
+  private fun sseBody(vararg events: String) = events.joinToString("") { "data: $it\n\n" }
+
   init {
     var mockWebServer = MockWebServer()
 
@@ -38,7 +40,7 @@ class EventFlowProviderTest :
         val event1 = jsonMapper.writeValueAsString(eventRequest { eventName = "START" })
         val event2 = jsonMapper.writeValueAsString(eventRequest { eventName = "HEARTBEAT" })
 
-        val sseData = "data: $event1\n\ndata: $event2\n\n"
+        val sseData = sseBody(event1, event2)
 
         mockWebServer.enqueue(
           MockResponse()
@@ -60,7 +62,7 @@ class EventFlowProviderTest :
         val event = jsonMapper.writeValueAsString(eventRequest { eventName = "START" })
         val malformed = """{"session_id":"abc","event_name":"ERROR","@timestamp":"123'","version":1,"data":{}"""
 
-        val sseData = "data: $event\n\ndata: $malformed\n\n"
+        val sseData = sseBody(event, malformed)
 
         mockWebServer.enqueue(
           MockResponse()
@@ -102,7 +104,7 @@ class EventFlowProviderTest :
             MockResponse()
               .setResponseCode(200)
               .setHeader("Content-Type", "text/event-stream")
-              .setBody("data: $event\n\n"),
+              .setBody(sseBody(event)),
           )
 
           val provider =
