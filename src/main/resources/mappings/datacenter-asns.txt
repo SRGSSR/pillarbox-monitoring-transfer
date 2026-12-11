@@ -1,0 +1,48 @@
+# Autonomous systems considered datacenter or hosting networks.
+# CDN networks (Cloudflare, Akamai CDN), Google (15169) and IONOS (8560) are intentionally
+# left out, they also carry real users, e.g. iCloud Private Relay.
+
+# China
+55967 : Baidu
+38365 : Baidu
+37963 : Alibaba Cloud (CN)
+45102 : Alibaba Cloud (US/intl)
+134963 : Alibaba Cloud Singapore
+45090 : Tencent Cloud
+132203 : Tencent Cloud
+55990 : Huawei Cloud
+136907 : Huawei Cloud
+58519 : China Telecom Cloud
+59019 : Kingsoft Cloud
+135377 : UCloud
+396986 : ByteDance
+150436 : BytePlus
+
+# Global clouds
+16509 : AWS
+14618 : AWS
+8987 : AWS GovCloud
+396982 : Google Cloud
+8075 : Microsoft Azure
+31898 : Oracle Cloud
+200350 : Yandex Cloud
+
+# VPS / hosting
+14061 : DigitalOcean
+16276 : OVH
+24940 : Hetzner
+213230 : Hetzner Cloud
+212317 : Hetzner Cloud
+215859 : Hetzner Cloud
+63949 : Linode / Akamai Cloud
+20473 : Vultr
+51167 : Contabo
+40021 : Contabo
+141995 : Contabo Asia
+9009 : M247
+47583 : Hostinger
+36352 : ColoCrossing
+60781 : Leaseweb NL
+28753 : Leaseweb DE
+7979 : Servers.com
+199524 : Gcore

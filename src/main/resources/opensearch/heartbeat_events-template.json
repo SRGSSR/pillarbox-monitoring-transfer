@@ -294,6 +294,9 @@
             "embed": {
               "type": "boolean"
             },
+            "datacenter": {
+              "type": "boolean"
+            },
             "screen": {
               "properties": {
                 "height": {

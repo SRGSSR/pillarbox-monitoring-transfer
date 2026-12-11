@@ -1,5 +1,6 @@
 package ch.srgssr.pillarbox.monitoring.config
 
+import ch.srgssr.pillarbox.monitoring.asn.AsnConfig
 import ch.srgssr.pillarbox.monitoring.dispatcher.EventDispatcherClientConfig
 import ch.srgssr.pillarbox.monitoring.health.HealthCheckConfig
 import ch.srgssr.pillarbox.monitoring.log.info
@@ -55,9 +56,12 @@ object ConfigLoader {
  *
  * @property openSearch configuration for the OpenSearch repository.
  * @property dispatcherClient configuration for the Event Dispatcher client.
+ * @property healthCheck configuration for the health check server.
+ * @property asn configuration for the ASN lookup.
  */
 data class AppConfig(
   val openSearch: OpenSearchConfig = OpenSearchConfig(),
   val dispatcherClient: EventDispatcherClientConfig = EventDispatcherClientConfig(),
   val healthCheck: HealthCheckConfig = HealthCheckConfig(),
+  val asn: AsnConfig = AsnConfig(),
 )
