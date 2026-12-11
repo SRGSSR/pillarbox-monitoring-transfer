@@ -1,5 +1,6 @@
 package ch.srgssr.pillarbox.monitoring
 
+import ch.srgssr.pillarbox.monitoring.asn.AsnDatabaseRefresher
 import ch.srgssr.pillarbox.monitoring.benchmark.BenchmarkScheduledLogger
 import ch.srgssr.pillarbox.monitoring.dispatcher.EventDispatcherClient
 import ch.srgssr.pillarbox.monitoring.health.HealthCheckConfig
@@ -25,15 +26,26 @@ class DataTransferApplicationRunnerTest :
     val mockOpenSearchSetup = mockk<OpenSearchSetupService>()
     val mockDispatcherClient = mockk<EventDispatcherClient>()
     val mockHealthCheckServer = mockk<HealthCheckServer>()
+    val mockAsnRefresher = mockk<AsnDatabaseRefresher>()
+    val asnJob = mockk<Job>()
 
-    val runner = DataTransferApplicationRunner(mockOpenSearchSetup, mockDispatcherClient, mockHealthCheckServer)
+    val runner =
+      DataTransferApplicationRunner(
+        mockOpenSearchSetup,
+        mockDispatcherClient,
+        mockHealthCheckServer,
+        mockAsnRefresher,
+      )
 
     beforeTest {
       clearAllMocks()
       every { mockHealthCheckServer.start() } just Runs
+      coEvery { mockAsnRefresher.load() } just Runs
+      every { mockAsnRefresher.start(any()) } returns asnJob
+      every { asnJob.cancel() } just Runs
     }
 
-    should("start the health check server, run OpenSearch setup, then start the event dispatcher client") {
+    should("start the health check server, run the setup tasks, then start the event dispatcher client") {
       coEvery { mockOpenSearchSetup.start() } just Runs
       coEvery { mockDispatcherClient.start() } just Runs
       mockkObject(BenchmarkScheduledLogger)
@@ -49,8 +61,11 @@ class DataTransferApplicationRunnerTest :
       coVerifyOrder {
         mockHealthCheckServer.start()
         mockOpenSearchSetup.start()
+        mockAsnRefresher.load()
+        mockAsnRefresher.start(any())
         mockDispatcherClient.start()
         benchmarkJob.cancel()
+        asnJob.cancel()
       }
     }
 
@@ -66,11 +81,13 @@ class DataTransferApplicationRunnerTest :
 
       coVerify(exactly = 0) {
         mockDispatcherClient.start()
+        mockAsnRefresher.load()
+        mockAsnRefresher.start(any())
         BenchmarkScheduledLogger.start()
       }
     }
 
-    should("cancel the benchmark job if the event dispatcher client fails") {
+    should("cancel the benchmark and ASN jobs if the event dispatcher client fails") {
       coEvery { mockOpenSearchSetup.start() } just Runs
       coEvery { mockDispatcherClient.start() } throws RuntimeException("fail")
       mockkObject(BenchmarkScheduledLogger)
@@ -89,6 +106,7 @@ class DataTransferApplicationRunnerTest :
         mockOpenSearchSetup.start()
         mockDispatcherClient.start()
         benchmarkJob.cancel()
+        asnJob.cancel()
       }
     }
   })
