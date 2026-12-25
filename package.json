@@ -3,7 +3,7 @@
   "private": true,
   "description": "Release toolchain (semantic-release) for pillarbox-monitoring-transfer",
   "devDependencies": {
-    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/commit-analyzer": "^14.0.0",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/github": "^13.0.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
